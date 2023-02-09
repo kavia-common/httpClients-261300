@@ -109,17 +109,20 @@ int readValues(FILE *pFile, char *pToken, char *data)
   while(fgets(buff, DATA_LEN, pFile) != NULL)
   {
     keyValue = strtok(buff, "=" );
-    if(!(strcmp(keyValue, pToken)))
+    if(keyValue != NULL && pToken != NULL)
     {
-      keyValue = strtok(NULL, "\n" );
-      if(keyValue != NULL)
+      if(!(strcmp(keyValue, pToken)))
       {
-        strncpy(data, keyValue, strlen(keyValue));
-        data[strlen(keyValue)] = '\0'; // Adding '\0' is required if strncpy is used
+        keyValue = strtok(NULL, "\n" );
+        if(keyValue != NULL)
+        {
+          strncpy(data, keyValue, strlen(keyValue));
+          data[strlen(keyValue)] = '\0'; // Adding '\0' is required if strncpy is used
+        }
+        else
+          printf("Value for %s not found", pToken);
+        break;
       }
-      else
-        printf("Value for %s not found", pToken);
-      break;
     }
   }
   return 0;
