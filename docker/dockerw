@@ -1,0 +1,17 @@
+#!/bin/bash
+
+IMAGE="$1"
+SSH_USER="$2"
+VOLUMES_ARGS="-v `pwd`/m2:/home/${SSH_USER}/.m2
+              -v ${HOME}/.ssh:/home/${SSH_USER}/.ssh
+              -v `pwd`/projects:/home/${SSH_USER}/projects"
+
+if [ -z "$IMAGE" ]; then
+  echo "Please specify image name as first argument when using this script: ./dockerw [image_name]"
+  exit
+fi
+
+docker run -it \
+  $VOLUMES_ARGS \
+  -w "/home/${SSH_USER}" \
+  $IMAGE
