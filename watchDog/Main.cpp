@@ -13,7 +13,6 @@
 #ifdef BREAKPAD
 #include "breakpadwrap.h"
 #endif
-#include "telemetry_busmessage_sender.h"
 
 watchDogTimer watchDog;
 
@@ -36,7 +35,6 @@ int main(int argc, char *argv[])
 	eh = newBreakPadWrapExceptionHandler();
 #endif
 
-        t2_init("watchDogTimer");
 
 	if(argc <= 1)
 	{
