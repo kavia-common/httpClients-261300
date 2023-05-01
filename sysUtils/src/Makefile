@@ -28,16 +28,22 @@ LDFLAGS := -lpthread
 LDFLAGS += -L$(PROJ_ROOT)/share/libsccomm/bin -lsccomm
 LDFLAGS += -L${PROJ_ROOT}/vendor/img/fs/shadow_root/usr/lib -lmxml
 LDFLAGS += -L$(RDK_PROJECT_ROOT_PATH)/opensource/lib -lcurl
+LDFLAGS_CU = -L$(RDK_PROJECT_ROOT_PATH)/opensource/lib -lssl -lcrypto
 
 RELEASE_TARGET = libsysutils.so
 DEBUG_TARGET = libsysutils_debug.so
 
+RELEASE_CU_TARGET = libcurlutils.so
+DEBUG_CU_TARGET = libcurltuils_debug.so
+
 SYSUTIL_SRCS  = sysUtils.c connectivity_finder.c
+CURLUTIL_SRCS = curlUtils.c
 
 OBJS_SYSUTIL = $(SYSUTIL_SRCS:.c=.o)
+OBJS_CURLUTIL = $(CURLUTIL_SRCS:.c=.o)
 
 RM = rm -f
-all: $(RELEASE_TARGET) $(DEBUG_TARGET) install
+all: $(RELEASE_TARGET) $(DEBUG_TARGET) $(RELEASE_CU_TARGET) $(DEBUG_CU_TARGET) install
 
 $(RELEASE_TARGET): $(OBJS_SYSUTIL)
 	$(CXX) -shared $(LDFLAGS) $^ -o $@ -lrt
@@ -45,6 +51,13 @@ $(RELEASE_TARGET): $(OBJS_SYSUTIL)
 
 $(DEBUG_TARGET): $(OBJS_SYSUTIL)
 	$(CXX) -shared $(LDFLAGS) $^ -o $@ -lrt
+
+$(RELEASE_CU_TARGET): $(OBJS_CURLUTIL)
+	$(CXX) -shared $(LDFLAGS) $(LDFLAGS_CU) $^ -o $@ -lrt
+	$(STRIP) $(RELEASE_CU_TARGET)
+
+$(DEBUG_CU_TARGET): $(OBJS_CURLUTIL)
+	$(CXX) -shared $(LDFLAGS) $(LDFLAGS_CU)  $^ -o $@ -lrt
 
 %.o:%.c
 	$(CC) -c $< $(CFLAGS)  -o $@
@@ -56,11 +69,16 @@ install:
 	sed -i "1s/$(DEBUG_TARGET)/$(RELEASE_TARGET)/" $(RELEASE_TARGET).sym
 	mv -f $(RELEASE_TARGET).sym  $(PLATFORM_SYMBOL_PATH)
 	echo "Debug symbol created for $(RELEASE_TARGET)"
+	$(PLATFORM_BREAKPAD_BINARY) $(DEBUG_CU_TARGET) > $(RELEASE_CU_TARGET).sym
+	sed -i "1s/$(DEBUG_CU_TARGET)/$(RELEASE_CU_TARGET)/" $(RELEASE_CU_TARGET).sym
+	mv -f $(RELEASE_CU_TARGET).sym $(PLATFORM_SYMBOL_PATH)
+	echo "Debug symbol created for $(RELEASE_CU_TARGET)"
 
 uninstall:
 	$(RM) -f $(RDK_PROJECT_ROOT_PATH)/sdk/fsroot/ramdisk/usr/lib/$(RELEASE_TARGET)
+	$(RM) -f $(RDK_PROJECT_ROOT_PATH)/sdk/fsroot/ramdisk/usr/lib/$(RELEASE_CU_TARGET)
 clean:
-	${RM} ${RELEASE_TARGET} $(DEBUG_TARGET) ${OBJS_SYSUTIL}
+	${RM} ${RELEASE_TARGET} $(DEBUG_TARGET) ${OBJS_SYSUTIL} ${OBJS_CURLUTIL} $(RELEASE_CU_TARGET) $(DEBUG_CU_TARGET)
 
 .PHONY: all clean
 

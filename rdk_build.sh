@@ -153,6 +153,11 @@ function install()
     if [ -f "./sysUtils/src/libsysutils.so" ]; then
 	cp -rvf "./sysUtils/src/libsysutils.so" $FSROOT/usr/lib
     fi
+
+    if [ -f "./sysUtils/src/libcurlutils.so" ]; then
+        cp -rvf "./sysUtils/src/libcurlutils.so" $FSROOT/usr/lib
+    fi
+
     if [ -f "./configUtils/src/libconfigutils.so" ]; then
         cp -rvf "./configUtils/src/libconfigutils.so" $FSROOT/usr/lib
     fi
