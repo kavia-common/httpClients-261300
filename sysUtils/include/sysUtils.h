@@ -67,6 +67,8 @@ char* getDefaultGateway();
 
 time_t getCurrentTime(time_t *arg);
 
+void getformattedTime(char* timebuff);
+
 unsigned int compareTimestamp(unsigned int new_ts, unsigned int old_ts);
 /**
 * returns pid for the process name

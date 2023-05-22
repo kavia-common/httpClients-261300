@@ -514,11 +514,8 @@ int getCameraVersionNum(char* version_num)
 }
 /*
  * @description: This function is used to get interface and default gateway.
- *
  * @param[out]: default gateway address
- *
  * @param[out]: interface default gateway is linked to
- *
  * @return: Error code.
  */
 
@@ -586,8 +583,9 @@ char* getDefaultGateway()
 }
 
 /**
-* Returns the current time encoded as a time_t object
-**
+* @description: Returns the current time encoded as a time_t object
+* @param[in]  : time_t variable
+* @return     : time_t variable
 */
 time_t getCurrentTime(time_t *arg)
 {
@@ -612,6 +610,27 @@ time_t getCurrentTime(time_t *arg)
 	return curr_time.tv_sec;
 }
 
+/**
+* @description: formaatted current time
+* @param[out] : Formatted time buffer
+* @return     : None
+*/
+void getformattedTime(char* timebuff)
+{
+	char buf[DATA_LEN] = {'\0'};
+	time_t now;
+	time(&now);
+	strftime(buf, sizeof buf, "%Y-%m-%d %X", localtime(&now));
+	strncpy(timebuff, buf, strlen(buf));
+	timebuff[strlen(buf)] = '\0';
+}
+
+/**
+* @description: compare timestamps.
+* @param[in]  : new_ts - New timestamp
+* @param[in]  : old_ts - old timestamp
+* @return     : ts difference
+*/
 unsigned int compareTimestamp(unsigned int new_ts, unsigned int old_ts)
 {
 	if(new_ts <  old_ts)
@@ -620,6 +639,11 @@ unsigned int compareTimestamp(unsigned int new_ts, unsigned int old_ts)
 		return (new_ts - old_ts);
 }
 
+/**
+* @description: get processID of the process.
+* @param[in]  : processName - process name
+* @return     : pid value
+*/
 int getProcessId(char* processName)
 {
     FILE *inFp = NULL;

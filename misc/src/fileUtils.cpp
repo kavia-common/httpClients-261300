@@ -115,7 +115,8 @@ bool FileUtils::getConfiguration(const string &filename, const char *name, char 
 
     while (getline(fin, line))
     {
-        if (line.find(strNameEq) != string::npos) // if found in line then
+        std::size_t foundpos = line.find(strNameEq);
+        if ( (foundpos != string::npos) && (foundpos == 0) ) // if found in line then
         {
             strValue = line.substr(line.find("=") + 1);
 
