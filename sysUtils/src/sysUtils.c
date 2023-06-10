@@ -619,8 +619,9 @@ void getformattedTime(char* timebuff)
 {
 	char buf[DATA_LEN] = {'\0'};
 	time_t now;
+
 	time(&now);
-	strftime(buf, sizeof buf, "%Y-%m-%d %X", localtime(&now));
+	strftime(buf, sizeof buf, "%Y-%m-%dT%X.%z%Z", localtime(&now));
 	strncpy(timebuff, buf, strlen(buf));
 	timebuff[strlen(buf)] = '\0';
 }
