@@ -9,7 +9,7 @@ First, make sure you have python3 and docker installed.
 
 Once the image is built, use below command to get a container running:
 dockerw <image_name:tag> <user_name>
-Eg: ./dockerw rdkc-1.0.0:sdoss244 sdoss244
+Eg: ./dockerw rdkclegacy-1.0.0:sdoss244 sdoss244
 
 "projects" is the working directory in the image
 
