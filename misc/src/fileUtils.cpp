@@ -204,9 +204,22 @@ bool FileUtils::read()
  * This method parses a line from our format ("key = value") into a std::pair<std::string, std::string>
  * containing th key and the value.
  * If the line is empty or a comment (starts with a '#') an empty pair is returned.
+ * If the line is a header (eg: [WiFiMgr_Config]) an empty pair is returned.
  */
 std::pair<std::string, std::string> FileUtils::parseLine(const std::string &line) const
 {
+    if (line.size() > 0 && line[0] == '[')
+    {
+        const char *c = line.c_str();
+        int len = strlen(c);
+
+        // if this line is a header eg: [WiFiMgr_Config], return an empty pair
+        if ( line[len - 1] == ']')
+        {
+            return std::make_pair(std::string(), std::string());
+        }
+    }
+
     if (line.size() > 0 && line[0] != '#')
     {
         size_t index = 0;
