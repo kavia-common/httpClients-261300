@@ -69,6 +69,8 @@ public:
 
 	void open(const char* url, long dnsCacheTimeout = DEFAULT_DNS_CACHE_TIMEOUT, int upload_time = MAX_UPLOAD_TIME, const char* ca_cert_file = CA_CERT_FILE, const char* cert_file = CERT_FILE);
 	void openWithSSL(const char* url, long dnsCacheTimeout, const char* ca_cert_file, const char* cert_file , const char* key_file);
+
+	void addCert(const char *certName ,const char *certPassPhrase);
 	
 	void addHeader(const char * headerStr, const char * headerVal);
 	void resetHeaderList();
@@ -110,6 +112,8 @@ private:
 	bool is_static_xpki_enabled;
         const char* xpki_cert_pass;
         const char* static_xpki_cert_pass;
+        char xpki_cert_name[MAX_HEADER_SIZE];
+        char xpki_pass[MAX_HEADER_SIZE];
 };
 
 #endif

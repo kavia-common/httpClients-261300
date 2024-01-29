@@ -397,48 +397,9 @@ void HttpClient::open(const char* url, long dnsCacheTimeout1, int upload_time, c
 
 	curlEasyHandle = curl_easy_init();
         dnsCacheTimeout = dnsCacheTimeout1;
-        if ( NULL != getenv("XPKI") ) {
-            ca_cert_file = ca_cert_file1;
-            cert_file = getenv("XPKI_CERT");
-            if( NULL != cert_file ) {
-	        RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.HTTPCLIENT","%s(%d): xpki cert file is %s\n",__FILE__, __LINE__,cert_file);
-            } else {
-	        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.HTTPCLIENT","%s(%d): Invalid xpki cert file \n",__FILE__, __LINE__);
-            }
-            xpki_cert_pass = getenv("XPKI_PASS");
-            if ( NULL != xpki_cert_pass ) {
-	        RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.HTTPCLIENT","%s(%d): xpki cert pass is %s\n",__FILE__, __LINE__,xpki_cert_pass);
-            } else {
-	        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.HTTPCLIENT","%s(%d): Invalid xpki cert password \n",__FILE__, __LINE__);
-            }
 
-            if  ( ( 0 != strlen(cert_file) )  && ( 0 != strlen(xpki_cert_pass ) ) ) {
-                is_xpki_enabled = true;
-            }
-	} else if ( NULL != getenv("STATICXPKI") ) {
-            ca_cert_file = ca_cert_file1;
-            cert_file = getenv("STATIC_XPKI_CERT");
-            if( NULL != cert_file ) {
-	        RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.HTTPCLIENT","%s(%d): static xpki cert file is %s\n",__FILE__, __LINE__,cert_file);
-            } else {
-	        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.HTTPCLIENT","%s(%d): Invalid static xpki cert file \n",__FILE__, __LINE__);
-            }
-            static_xpki_cert_pass = getenv("STATIC_XPKI_PASS");
-            if( NULL != static_xpki_cert_pass ) {
-	        RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.HTTPCLIENT","%s(%d): static xpki cert pass is %s\n",__FILE__, __LINE__,static_xpki_cert_pass);
-            } else {
-	        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.HTTPCLIENT","%s(%d): Invalid static xpki cert password \n",__FILE__, __LINE__);
-            }
-
-            if  ( ( 0 != strlen(cert_file) )  && ( 0 != strlen(static_xpki_cert_pass ) ) ) {
-                is_static_xpki_enabled = true;
-            }
-        }
-
-        if ( ( false == is_xpki_enabled ) && ( false == is_static_xpki_enabled ) ) {
-            ca_cert_file = ca_cert_file1;
-            cert_file = cert_file1;
-        }
+        ca_cert_file = ca_cert_file1;
+        RDK_LOG(RDK_LOG_INFO, "LOG.RDK.HTTPCLIENT", "%s(%d): ca_cert_file = %s \n", __FILE__, __LINE__, ca_cert_file);
 
         if(NULL != cbData) {
         	cbData->data = (char *)malloc(BUFFER_SIZE);
@@ -1067,6 +1028,16 @@ void HttpClient::addHeader(const char *headerStr, const char * headerVal)
 	curlSlist = curl_slist_append(curlSlist, headerString);
 }
 
+void HttpClient::addCert(const char *certName, const char *certPassPhrase)
+{
+	RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.HTTPCLIENT","%s(%d): Entering %s\n",__FILE__, __LINE__,__FUNCTION__);
+	strncpy(xpki_cert_name, certName, sizeof(xpki_cert_name) - 1);
+	xpki_cert_name[sizeof(xpki_cert_name) - 1] = '\0';
+	strncpy(xpki_pass, certPassPhrase, sizeof(xpki_pass) - 1);
+	xpki_pass[sizeof(xpki_pass) - 1] = '\0';
+	RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.HTTPCLIENT","%s(%d): Exiting %s\n",__FILE__, __LINE__,__FUNCTION__);
+}
+
 /**
  * @brief This function is used to get the SHA-HASH  header for the response.
  *
@@ -1112,20 +1083,13 @@ void HttpClient::curlEasyHandle_initialize(const char* url,bool mTLS)
 	//curl_easy_setopt(curlEasyHandle, CURLOPT_VERBOSE, 1L);
         curl_easy_setopt(curlEasyHandle, CURLOPT_CAINFO, ca_cert_file);
 
-        if(mTLS) {
-            curl_easy_setopt(curlEasyHandle, CURLOPT_SSLCERT, cert_file);
-            if ( is_xpki_enabled ) {
-                curl_easy_setopt(curlEasyHandle, CURLOPT_SSLCERTTYPE, "P12");
-                curl_easy_setopt(curlEasyHandle, CURLOPT_KEYPASSWD, xpki_cert_pass);
-	        RDK_LOG(RDK_LOG_INFO,"LOG.RDK.HTTPCLIENT","%s(%d): using xpki cert since xpki is enabled \n",__FILE__, __LINE__);
-            } else if ( is_static_xpki_enabled ) {
-                curl_easy_setopt(curlEasyHandle, CURLOPT_SSLCERTTYPE, "P12");
-                curl_easy_setopt(curlEasyHandle, CURLOPT_KEYPASSWD, static_xpki_cert_pass);
-	        RDK_LOG(RDK_LOG_INFO,"LOG.RDK.HTTPCLIENT","%s(%d): using static xpki cert since static xpki is enabled \n",__FILE__, __LINE__);
-           } else {
-                RDK_LOG(RDK_LOG_INFO,"LOG.RDK.HTTPCLIENT","%s(%d): using normal cert\n",__FILE__, __LINE__);
-           }
-        }
+	if(mTLS)
+	{
+		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.HTTPCLIENT","%s(%d): mTls is enabled , xpki_cert_name : %s \n", __FILE__, __LINE__,xpki_cert_name);
+		curl_easy_setopt(curlEasyHandle, CURLOPT_SSLCERT, xpki_cert_name);
+		curl_easy_setopt(curlEasyHandle, CURLOPT_SSLCERTTYPE, "P12");
+		curl_easy_setopt(curlEasyHandle, CURLOPT_KEYPASSWD, xpki_pass);
+	}
 }
 
 void HttpClient::curlEasyHandle_reset() /*DELIA-19201*/
