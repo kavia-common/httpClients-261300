@@ -172,9 +172,6 @@ function install()
     if [ -f "./watchDog/watchDogTimer" ]; then
         cp -rvf "./watchDog/watchDogTimer" $FSROOT/usr/bin
     fi
-    if [ -f "./xPKIUtils/src/libxPKIUtils.so" ]; then
-        cp -rvf "./xPKIUtils/src/libxPKIUtils.so" $FSROOT/usr/lib
-    fi
     echo "utility Installation is done"
 }
 

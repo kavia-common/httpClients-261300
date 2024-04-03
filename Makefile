@@ -33,7 +33,6 @@ endif
 #SUBDIRS += configUtils
 SUBDIRS += misc
 SUBDIRS += watchDog
-SUBDIRS += xPKIUtils
 
 all:
 	@for i in `echo $(SUBDIRS)`; do \
