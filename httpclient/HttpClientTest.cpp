@@ -21,7 +21,8 @@
 
 using namespace std;
 
-#define POLLING_URL	"https://config-cvr.g.xfinityhome.com/config"
+/* Polling URL below is a dummy URL */
+#define POLLING_URL	"https://testpolling.com/config"
 #define DNS_CACHE_TIMEOUT 60
 #define MAX_UPLOAD_TIMEOUT 10
 

@@ -1,7 +1,0 @@
-#!/bin/bash
-mkdir docker/tools && cd docker/tools
-
-git clone ssh://gerrit.teamccp.com:29418/rdk/tools/depot_tools depot_tools
-git clone ssh://gerrit.teamccp.com:29418/rdk/components/generic/build_framework/generic build_framework -b stable
-
-cd ../
