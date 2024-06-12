@@ -59,6 +59,11 @@ fi
 
 export FSROOT=$RDK_FSROOT_PATH
 export PLATFORM_SDK=${RDK_TOOLCHAIN_PATH}
+export FSROOT_PATH=$RDK_FSROOT_PATH
+
+export CC=${SOURCETOOLCHAIN}gcc
+export CXX=${SOURCETOOLCHAIN}g++
+export STRIP=${RDK_TOOLCHAIN_PATH}/bin/arm-linux-gnueabihf-strip
 
 function usage()
 {
@@ -80,7 +85,8 @@ function configure()
     echo "Pre-build configurations for  code ..."
 
     cd $RDK_SOURCE_PATH
-    clean
+    cmake . -DRDK_PROJECT_ROOT_PATH=${RDK_PROJECT_ROOT_PATH} -DINCLUDE_DIR_PATH=${RDK_FSROOT_PATH}/usr/include -DLIB_PATH=${RDK_FSROOT_PATH}/usr/lib -DSTRIP=${STRIP} -DPLATFORM_BREAKPAD_BINARY=${PLATFORM_BREAKPAD_BINARY} -DPLATFORM_SYMBOL_PATH=${PLATFORM_SYMBOL_PATH} -DCMAKE_C_COMPILER=${RDK_TOOLCHAIN_PATH}/bin/arm-linux-gnueabihf-gcc -DCMAKE_CXX_COMPILER=${RDK_TOOLCHAIN_PATH}/bin/arm-linux-gnueabihf-g++
+
 
 }
 
@@ -105,10 +111,27 @@ function build()
     cd $RDK_SOURCE_PATH
 
     echo "RDK_SOURCE_PATH :::::: $RDK_SOURCE_PATH"
-    make all
+    make
+
+    cd $RDK_SOURCE_PATH/RFCConfig
+    cmake --build . --target install_symbols
+
+    cd $RDK_SOURCE_PATH/misc
+    cmake --build . --target install_symbols
+
+    cd $RDK_SOURCE_PATH/sysUtils
+    cmake --build . --target install_symbols
+    cmake --build . --target install_curl_symbols
+
+    cd $RDK_SOURCE_PATH/httpclient
+    cmake --build . --target install_symbols
+
+    cd $RDK_SOURCE_PATH/watchDog
+    cmake --build . --target install_symbols
 
     echo "Utility build is done"
     echo "Starting make install... $RDK_COMPONENT_NAME"
+    cd $RDK_SOURCE_PATH
     install
     cd $RDK_SOURCE_PATH
 }
@@ -126,6 +149,14 @@ function install()
     echo "Start utility Installation"
 
     cd $RDK_SOURCE_PATH
+    cp -rvf "./sysUtils/include"/*.h $RDK_FSROOT_PATH/usr/include
+    cp -rvf "./misc/include"/*.h $RDK_FSROOT_PATH/usr/include
+    cp -rvf "./RFCConfig/include"/*.h $RDK_FSROOT_PATH/usr/include
+    cp -rvf "./rbusUtils"/*.h $RDK_FSROOT_PATH/usr/include
+    cp -rvf "./configParams"/*.h $RDK_FSROOT_PATH/usr/include
+    cp -rvf "./dynamicLogging/util"/*.h $RDK_FSROOT_PATH/usr/include
+    cp -rvf "./httpclient"/*.h $RDK_FSROOT_PATH/usr/include
+
     if [ -f "./httpclient/libhttpclient.so" ]; then
         cp -rvf "./httpclient/libhttpclient.so" $FSROOT/usr/lib
     fi
