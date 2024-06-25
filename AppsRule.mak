@@ -185,6 +185,11 @@ ifeq ($(USE_TELEMETRY_2), yes)
 	LIBFLAGS += -L$(RDK_PROJECT_ROOT_PATH)/sdk/fsroot/ramdisk/usr/lib/ -ltelemetry_msgsender -lt2utils -lmsgpackc -Wl,-rpath-link=${RDK_PROJECT_ROOT_PATH}/rbuscore/build/rbus-core/lib/ -Wl,-rpath-link=${RDK_PROJECT_ROOT_PATH}/rbus/build/src/ -Wl,-rpath-link=$(RDK_PROJECT_ROOT_PATH)/sdk/fsroot/ramdisk/usr/lib/
 endif
 
+ifeq ($(USE_FFMPEG), yes)
+	CFLAGS += -I${RDK_PROJECT_ROOT_PATH}opensource/include/
+	LIBFLAGS += -L$(RDK_PROJECT_ROOT_PATH)/opensource/lib -lcurl -lz -lavformat -lavcodec -lavutil
+endif
+
 ifeq ($(USE_KINESIS_PRODUCER), yes)
 	CFLAGS  +=  -I$(RDK_PROJECT_ROOT_PATH)/opensource/src/amazon-kinesis-video-streams-producer-sdk-cpp/src
 	CFLAGS  +=  -I$(RDK_PROJECT_ROOT_PATH)/opensource/src/amazon-kinesis-video-streams-producer-sdk-cpp/src/common
